@@ -3,8 +3,10 @@
 
 # Samsung Odyssey (NP850XBD) — Beast Mode no GNOME.
 # Fork do samsung-galaxybook (repo próprio do usuário) com o protocolo
-# "GAME" do Odyssey + power-profiles-daemon (faltava na imagem e é quem
-# sincroniza o platform_profile com o GNOME).
+# "GAME" do Odyssey. A imagem já tinha o tuned-ppd (daemon de perfis do
+# TuneD) — trocado pelo power-profiles-daemon, que é quem sincroniza o
+# platform_profile do kernel com o GNOME (o tuned-ppd não re-lê o sysfs).
+# kernel-devel já vem na imagem (base ublue nvidia); gcc/make idem.
 # Projeto/documentação: ~/Vault/Projects/odyssey-drive (docs/DRIVER-PLAN.md).
 
 modules:
@@ -12,7 +14,9 @@ modules:
     install:
       packages:
         - power-profiles-daemon
-        - kernel-devel
+    remove:
+      packages:
+        - tuned-ppd
 
   - type: files
     files:
