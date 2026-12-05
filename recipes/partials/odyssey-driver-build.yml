@@ -1,0 +1,22 @@
+---
+# yaml-language-server: $schema=https://schema.blue-build.org/module-list-v1.json
+
+# Modules do estágio de build do driver do Odyssey (stages.odyssey-driver
+# no recipe.yml): compila o fork do samsung-galaxybook (submodule em
+# files/system/odyssey-driver) e deixa só o .ko em /out/, copiado pela
+# parcial odyssey.yml no estágio final.
+
+modules:
+  - type: files
+    files:
+      - source: system/odyssey-driver
+        destination: /usr/src/odyssey-driver
+
+  - type: script
+    snippets:
+      - >
+        KVER=$(ls /usr/src/kernels/ | head -1) &&
+        cd /usr/src/odyssey-driver &&
+        make KDIR=/usr/src/kernels/${KVER} &&
+        mkdir -p /out &&
+        install -m 644 samsung-galaxybook.ko /out/samsung-galaxybook.ko

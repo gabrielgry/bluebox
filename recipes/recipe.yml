@@ -9,23 +9,13 @@ image-version: 45
 
 # Estágio de compilação do driver do Odyssey (samsung-galaxybook fork):
 # usa a MESMA base da imagem (kernel-devel do estágio == kernel final) e
-# deixa só o .ko em /out/, copiado pela parcial odyssey.yml.
+# deixa só o .ko em /out/, copiado pela parcial odyssey.yml. Os modules do
+# estágio ficam em partials/odyssey-driver-build.yml.
 stages:
   - name: odyssey-driver
     from: ghcr.io/ublue-os/silverblue-nvidia:45
     modules:
-      - type: files
-        files:
-          - source: system/odyssey-driver
-            destination: /usr/src/odyssey-driver
-      - type: script
-        snippets:
-          - >
-            KVER=$(ls /usr/src/kernels/ | head -1) &&
-            cd /usr/src/odyssey-driver &&
-            make KDIR=/usr/src/kernels/${KVER} &&
-            mkdir -p /out &&
-            install -m 644 samsung-galaxybook.ko /out/samsung-galaxybook.ko
+      - from-file: partials/odyssey-driver-build.yml
 
 modules:
   - from-file: partials/common.yml
