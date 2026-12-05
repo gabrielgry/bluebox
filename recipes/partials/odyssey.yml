@@ -2,12 +2,11 @@
 # yaml-language-server: $schema=https://schema.blue-build.org/module-list-v1.json
 
 # Samsung Odyssey (NP850XBD) — Beast Mode no GNOME.
-# Fork do samsung-galaxybook (repo próprio do usuário) com o protocolo
-# "GAME" do Odyssey. A imagem já tinha o tuned-ppd (daemon de perfis do
-# TuneD) — trocado pelo power-profiles-daemon, que é quem sincroniza o
-# platform_profile do kernel com o GNOME (o tuned-ppd não re-lê o sysfs).
-# kernel-devel já vem na imagem (base ublue nvidia); gcc/make idem.
-# Projeto/documentação: ~/Vault/Projects/odyssey-drive (docs/DRIVER-PLAN.md).
+# O fork do samsung-galaxybook (submodule em files/system/odyssey-driver) é
+# compilado num ESTÁGIO separado (stages: no recipe.yml, com kernel-devel)
+# e só o .ko entra na imagem final — o kernel-devel é removido abaixo.
+# O tuned-ppd da imagem é trocado pelo power-profiles-daemon, que é quem
+# sincroniza o platform_profile do kernel com o GNOME.
 
 modules:
   - type: dnf
@@ -17,18 +16,18 @@ modules:
     remove:
       packages:
         - tuned-ppd
+        - kernel-devel
 
-  - type: files
-    files:
-      - source: system/odyssey-driver
-        destination: /usr/src/odyssey-driver
+  - type: copy
+    from: odyssey-driver
+    src: /out/samsung-galaxybook.ko
+    dest: /usr/src/odyssey-driver-build/
 
   - type: script
     snippets:
       - >
-        KVER=$(ls /usr/src/kernels/ | head -1) &&
-        cd /usr/src/odyssey-driver &&
-        make KDIR=/usr/src/kernels/${KVER} &&
-        install -D -m 644 samsung-galaxybook.ko \
+        KVER=$(ls /usr/lib/modules/ | head -1) &&
+        install -D -m 644 /usr/src/odyssey-driver-build/samsung-galaxybook.ko \
           /usr/lib/modules/${KVER}/extra/samsung-galaxybook.ko &&
-        depmod -a ${KVER}
+        depmod -a ${KVER} &&
+        rm -rf /usr/src/odyssey-driver-build
