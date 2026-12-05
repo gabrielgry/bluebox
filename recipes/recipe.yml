@@ -25,7 +25,13 @@ stages:
         snippets:
           - >
             dnf -y install make gcc &&
-            KVER=$(ls /usr/src/kernels/ | head -1) &&
+            V=$(rpm -q kernel-core --qf '%{VERSION}') &&
+            R=$(rpm -q kernel-core --qf '%{RELEASE}') &&
+            A=$(rpm -q kernel-core --qf '%{ARCH}') &&
+            KVER=${V}-${R}.${A} &&
+            curl -fLo /tmp/kernel-devel.rpm
+            https://kojipkgs.fedoraproject.org/packages/kernel/${V}/${R}/${A}/kernel-devel-${KVER}.rpm &&
+            rpm -i --nodeps --nosignature /tmp/kernel-devel.rpm &&
             cd /usr/src/odyssey-driver &&
             make KDIR=/usr/src/kernels/${KVER} &&
             mkdir -p /out &&
