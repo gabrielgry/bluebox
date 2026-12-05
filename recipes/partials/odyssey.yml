@@ -1,0 +1,30 @@
+---
+# yaml-language-server: $schema=https://schema.blue-build.org/module-list-v1.json
+
+# Samsung Odyssey (NP850XBD) — Beast Mode no GNOME.
+# Fork do samsung-galaxybook (repo próprio do usuário) com o protocolo
+# "GAME" do Odyssey + power-profiles-daemon (faltava na imagem e é quem
+# sincroniza o platform_profile com o GNOME).
+# Projeto/documentação: ~/Vault/Projects/odyssey-drive (docs/DRIVER-PLAN.md).
+
+modules:
+  - type: dnf
+    install:
+      packages:
+        - power-profiles-daemon
+        - kernel-devel
+
+  - type: files
+    files:
+      - source: system/odyssey-driver
+        destination: /usr/src/odyssey-driver
+
+  - type: script
+    snippets:
+      - >
+        KVER=$(ls /usr/src/kernels/ | head -1) &&
+        cd /usr/src/odyssey-driver &&
+        make KDIR=/usr/src/kernels/${KVER} &&
+        install -D -m 644 samsung-galaxybook.ko \
+          /usr/lib/modules/${KVER}/extra/samsung-galaxybook.ko &&
+        depmod -a ${KVER}
