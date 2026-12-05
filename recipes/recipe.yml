@@ -24,6 +24,7 @@ stages:
       - type: script
         snippets:
           - >
+            dnf -y install make gcc &&
             KVER=$(ls /usr/src/kernels/ | head -1) &&
             cd /usr/src/odyssey-driver &&
             make KDIR=/usr/src/kernels/${KVER} &&
