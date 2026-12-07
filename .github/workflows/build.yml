@@ -31,7 +31,7 @@ jobs:
     steps:
       # checkout manual: o driver é um git submodule (files/system/odyssey-driver)
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           submodules: recursive
           persist-credentials: false
